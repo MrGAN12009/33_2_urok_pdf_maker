@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>{{ title }}</title>
+<style>
+  body { font-family: DejaVu Sans, Arial, sans-serif; color: #222; margin: 32px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  .metrics { display: flex; gap: 24px; margin: 12px 0 16px; }
+  .metric { background: #f6f7f9; border: 1px solid #e4e7eb; border-radius: 8px; padding: 12px 16px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; font-size: 12px; }
+  th { background: #fafbfc; text-align: left; }
+  .chart { margin-top: 16px; text-align: center; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .footer { margin-top: 28px; font-size: 10px; color: #666; }
+</style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <div class="metrics">
+    <div class="metric">
+      <div><strong>Количество записей</strong></div>
+      <div>{{ metrics.total_rows }}</div>
+    </div>
+    <div class="metric">
+      <div><strong>Сумма продаж</strong></div>
+      <div>{{ "{:,.2f}".format(metrics.total_sales).replace(",", " ").replace(".00", "") }}</div>
+    </div>
+    <div class="metric">
+      <div><strong>Дата отчёта</strong></div>
+      <div>{{ metrics.report_date }}</div>
+    </div>
+  </div>
+
+  <h2>Топ-10 товаров</h2>
+  <table>
+    <thead>
+      <tr>
+        {% for col in top5_columns %}
+          <th>{{ col }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in top5_rows %}
+        <tr>
+          {% for val in row %}
+            <td>{{ val }}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if chart_path %}
+  <h2>График</h2>
+  <div class="chart">
+    <img src="{{ chart_path }}" alt="График продаж" style="max-width: 100%; height: auto;" />
+  </div>
+  {% endif %}
+
+  {% if charts and charts|length > 0 %}
+  <h2>Дополнительные графики</h2>
+  <div class="charts-grid">
+    {% for cp in charts %}
+      <div class="chart">
+        <img src="{{ cp }}" alt="Chart {{ loop.index }}" style="width: 100%; height: auto;" />
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="footer">
+    Сформировано автоматически. {{ metrics.report_date }}
+  </div>
+</body>
+</html>
